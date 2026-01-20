@@ -10,609 +10,694 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { margin: 0; padding: 20px; background-color: #f0f4f8; font-family: 'Oswald', Arial, sans-serif; color: #000000; font-weight: 500; min-height: 100vh; }
-        
-        .page-container { width: 100%; max-width: 1400px; margin: 0 auto; }
-        
-        .page-header { background-color: #004080; color: #ffffff; padding: 25px 30px; text-align: center; margin-bottom: 15px; border-radius: 8px 8px 0 0; }
-        .logo-row { display: flex; justify-content: center; align-items: center; gap: 30px; margin-bottom: 15px; }
-        .logo-box { background: #ffffff; border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: center; }
-        .logo-box img { width: 80px; height: auto; border-radius: 6px; }
-        .page-header h3 { margin: 12px 0 5px; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
-        .page-header .tagline { margin: 0; font-size: 10px; font-weight: 500; }
-        .page-header h1 { margin: 20px 0 10px; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
-        .page-header .subtitle { font-size: 14px; font-weight: 500; }
-        
-        .content-card { border: 4px double #004080; border-radius: 12px; padding: 12px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); margin-bottom: 15px; }
-        .content-inner { padding: 25px; }
-        
-        .section-header { background-color: #004080; color: #ffffff; padding: 15px 20px; margin-bottom: 20px; border-radius: 6px; display: flex; align-items: center; gap: 15px; }
-        .section-icon { background: #ffffff; color: #004080; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
-        .section-title { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
-        
-        .form-group { margin-bottom: 20px; }
-        .form-label { display: block; color: #004080; font-size: 14px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .form-input, .form-select { width: 100%; padding: 12px 15px; border: 2px solid #004080; border-radius: 6px; font-size: 14px; font-family: 'Oswald', Arial, sans-serif; font-weight: 500; color: #000; background: #ffffff; }
-        .form-input:focus, .form-select:focus { outline: none; border-color: #0056b3; box-shadow: 0 0 0 3px rgba(0, 64, 128, 0.1); }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .help-text { font-size: 12px; color: #666; margin-top: 5px; font-style: italic; }
-        
-        .btn-primary { padding: 14px 24px; background: #004080; color: #ffffff; border: 2px solid #004080; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-family: 'Oswald', Arial, sans-serif; transition: all 0.3s; }
-        .btn-primary:hover { background: #0056b3; border-color: #0056b3; }
-        .btn-gold { padding: 14px 24px; background: #ffc107; color: #000000; border: 2px solid #ffc107; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-family: 'Oswald', Arial, sans-serif; transition: all 0.3s; }
-        .btn-gold:hover { background: #e0a800; border-color: #e0a800; }
-        
-        .upload-zone { border: 3px dashed #004080; border-radius: 8px; padding: 30px; text-align: center; background: #f8f9fa; cursor: pointer; transition: all 0.3s; }
-        .upload-zone:hover { background: #e7f3ff; border-color: #0056b3; }
-        .upload-zone.dragover { background: #d4edda; border-color: #28a745; }
+        body { margin: 0; padding: 20px; background-color: #f0f4f8; font-family: 'Oswald', Arial, sans-serif; }
+        .page-container { max-width: 1600px; margin: 0 auto; }
+        .page-header { background: #004080; color: #fff; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; margin-bottom: 15px; }
+        .page-header h1 { font-size: 22px; margin: 10px 0; }
+        .page-header p { font-size: 12px; }
+        .content-card { border: 3px double #004080; border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 15px; }
+        .section-header { background: #004080; color: #fff; padding: 12px 15px; border-radius: 5px; margin-bottom: 15px; font-size: 14px; font-weight: 700; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-row-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 10px; }
+        .form-label { display: block; color: #004080; font-size: 12px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+        .form-select, .form-input { width: 100%; padding: 10px; border: 2px solid #004080; border-radius: 5px; font-family: 'Oswald', sans-serif; font-size: 13px; }
+        .btn-primary { padding: 12px 20px; background: #004080; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Oswald', sans-serif; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-gold { padding: 12px 20px; background: #ffc107; color: #000; border: none; border-radius: 5px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Oswald', sans-serif; margin-right: 10px; }
+        .upload-zone { border: 2px dashed #004080; border-radius: 8px; padding: 25px; text-align: center; background: #f8f9fa; cursor: pointer; }
+        .upload-zone:hover { background: #e7f3ff; }
         .upload-zone.loaded { background: #d4edda; border-color: #28a745; border-style: solid; }
-        .upload-icon { font-size: 36px; margin-bottom: 10px; color: #004080; }
-        .upload-text { font-size: 14px; color: #004080; font-weight: 600; }
-        .upload-hint { font-size: 11px; color: #666; margin-top: 5px; }
-        
-        .file-info { background: #d4edda; border: 2px solid #28a745; border-radius: 6px; padding: 12px; margin-top: 10px; display: none; }
+        .upload-icon { font-size: 30px; margin-bottom: 8px; }
+        .file-info { background: #d4edda; border: 1px solid #28a745; border-radius: 5px; padding: 10px; margin-top: 10px; display: none; font-size: 12px; color: #155724; }
         .file-info.show { display: block; }
-        .file-name { font-weight: 700; color: #155724; font-size: 13px; }
-        .file-details { font-size: 11px; color: #155724; margin-top: 3px; }
-        
-        .notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 15px 30px; border-radius: 8px; font-weight: 600; z-index: 3000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-        .notification.success { background: #d4edda; color: #155724; border: 2px solid #28a745; display: block; }
-        .notification.error { background: #f8d7da; color: #721c24; border: 2px solid #dc3545; display: block; }
-        .notification.info { background: #e7f3ff; color: #004080; border: 2px solid #004080; display: block; }
-        
-        .page-footer { background-color: #004080; color: #ffffff; padding: 20px 30px; text-align: center; font-size: 13px; line-height: 1.7; font-weight: 500; border-radius: 0 0 8px 8px; }
-        .page-footer p { margin: 6px 0 0; font-size: 12px; }
-        
         .hidden { display: none !important; }
+        .plot-container { border: 2px solid #004080; border-radius: 8px; min-height: 600px; background: #fff; }
+        .button-group { margin-top: 15px; }
+        .notification { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); padding: 12px 25px; border-radius: 5px; font-weight: 600; z-index: 9999; display: none; font-size: 13px; }
+        .notification.success { background: #d4edda; color: #155724; border: 1px solid #28a745; display: block; }
+        .notification.error { background: #f8d7da; color: #721c24; border: 1px solid #dc3545; display: block; }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,64,128,0.9); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 9999; }
+        .loading-overlay.show { display: flex; }
+        .loading-spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid #ffc107; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #fff; font-size: 16px; margin-top: 15px; }
+        .loading-progress { width: 200px; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; margin-top: 10px; }
+        .loading-progress-bar { height: 100%; background: #ffc107; border-radius: 3px; transition: width 0.2s; }
+        .page-footer { background: #004080; color: #fff; padding: 15px; text-align: center; border-radius: 0 0 8px 8px; font-size: 12px; }
+        .help-text { font-size: 11px; color: #666; margin-top: 3px; font-style: italic; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+        .checkbox-row input { width: 16px; height: 16px; }
         
-        .plot-container { border: 2px solid #004080; border-radius: 8px; background: #fff; min-height: 550px; }
+        /* Summary Stats Table */
+        .stats-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; }
+        .stats-table th, .stats-table td { border: 1px solid #004080; padding: 8px 10px; text-align: center; }
+        .stats-table th { background: #004080; color: #fff; font-weight: 700; }
+        .stats-table tr:nth-child(even) { background: #f0f4f8; }
+        .stats-table .passed { color: #28a745; font-weight: 700; }
+        .stats-table .failed { color: #dc3545; font-weight: 700; }
+        .stats-table .total-row { background: #e7f3ff !important; font-weight: 700; }
         
-        .axis-config { background: #f8f9fa; border: 2px solid #004080; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-        .axis-config h5 { color: #004080; font-size: 14px; margin-bottom: 15px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+        /* Summary Cards */
+        .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .summary-card { background: #f8f9fa; border: 2px solid #004080; border-radius: 8px; padding: 15px; text-align: center; }
+        .summary-card.passed { border-color: #28a745; }
+        .summary-card.failed { border-color: #dc3545; }
+        .summary-card .value { font-size: 28px; font-weight: 700; color: #004080; }
+        .summary-card.passed .value { color: #28a745; }
+        .summary-card.failed .value { color: #dc3545; }
+        .summary-card .label { font-size: 11px; color: #666; text-transform: uppercase; margin-top: 5px; }
         
-        .button-group { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
-        
-        .checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 15px; }
-        .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #004080; }
-        .checkbox-row label { font-size: 13px; }
-        
-        @media (max-width: 768px) {
-            .form-row { grid-template-columns: 1fr; }
+        @media (max-width: 900px) { 
+            .form-row, .form-row-3, .form-row-4 { grid-template-columns: 1fr; } 
+            .summary-cards { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">Processing...</div>
+        <div class="loading-progress"><div class="loading-progress-bar" id="loadingProgress"></div></div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
     <div class="page-container">
         <div class="page-header">
-            <div class="logo-row">
-                <div class="logo-box">
-                    <img src="https://github.com/mohamedsillahkanu/gdp-dashboard-2/raw/6c7463b0d5c3be150aafae695a4bcbbd8aeb1499/ICF-SL.jpg" alt="ICF-SL Logo">
-                </div>
-            </div>
-            <h3>Informatics Consultancy Firm-Sierra Leone (ICF-SL)</h3>
-            <p class="tagline"><em>Driving Data-Driven Solutions for Health and Development</em></p>
             <h1>COHERENCY CHECK - 1V1 PLOT</h1>
-            <p class="subtitle">Variable Comparison Scatter Plot Analysis</p>
+            <p>ICF-SL Data Quality Suite - With Year Subplots & Summary Statistics</p>
         </div>
 
-        <div id="notification" class="notification"></div>
-
-        <!-- Data Upload Section -->
         <div class="content-card">
-            <div class="content-inner">
-                <div class="section-header">
-                    <div class="section-icon">1</div>
-                    <div class="section-title">UPLOAD DATA FILE</div>
-                </div>
-                
-                <div class="upload-zone" id="uploadZone">
-                    <div class="upload-icon">📁</div>
-                    <div class="upload-text">Click to upload or drag & drop file</div>
-                    <div class="upload-hint">Supports CSV and Excel (.xlsx, .xls) files with headers</div>
-                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;">
-                </div>
-                
-                <div class="file-info" id="fileInfo">
-                    <div class="file-name" id="fileName"></div>
-                    <div class="file-details" id="fileDetails"></div>
-                </div>
+            <div class="section-header">1. UPLOAD DATA FILE</div>
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📁</div>
+                <div>Click to upload CSV or Excel file</div>
+                <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display:none;">
+            </div>
+            <div class="file-info" id="fileInfo">
+                <strong id="fileName"></strong> - <span id="fileDetails"></span>
             </div>
         </div>
 
-        <!-- Variable Selection Section -->
         <div class="content-card hidden" id="configSection">
-            <div class="content-inner">
-                <div class="section-header">
-                    <div class="section-icon">2</div>
-                    <div class="section-title">CONFIGURE PLOT VARIABLES</div>
+            <div class="section-header">2. CONFIGURE PLOT</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">X-Axis Variable</label>
+                    <select id="xVariable" class="form-select"><option value="">-- Select --</option></select>
                 </div>
-                
-                <div class="axis-config">
-                    <h5>📈 Select Variables for 1v1 Comparison</h5>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">X-Axis Variable</label>
-                            <select id="xVariable" class="form-select">
-                                <option value="">-- Select X Variable --</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">X-Axis Label</label>
-                            <input type="text" id="xLabel" class="form-input" placeholder="Custom label for X axis">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Y-Axis Variable</label>
-                            <select id="yVariable" class="form-select">
-                                <option value="">-- Select Y Variable --</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Y-Axis Label</label>
-                            <input type="text" id="yLabel" class="form-input" placeholder="Custom label for Y axis">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Color By (Optional)</label>
-                            <select id="groupVariable" class="form-select">
-                                <option value="">-- No Grouping --</option>
-                            </select>
-                            <p class="help-text">Color points by category</p>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Tooltip Label Field</label>
-                            <select id="tooltipField" class="form-select">
-                                <option value="">-- Select Identifier --</option>
-                            </select>
-                            <p class="help-text">Field to show on hover</p>
-                        </div>
-                    </div>
-                    <div class="checkbox-row">
+                <div class="form-group">
+                    <label class="form-label">X Label</label>
+                    <input type="text" id="xLabel" class="form-input" placeholder="Custom label">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Y-Axis Variable</label>
+                    <select id="yVariable" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Y Label</label>
+                    <input type="text" id="yLabel" class="form-input" placeholder="Custom label">
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label class="form-label">Color By (Optional)</label>
+                    <select id="colorVariable" class="form-select"><option value="">-- None --</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tooltip Field</label>
+                    <select id="tooltipField" class="form-select"><option value="">-- None --</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Validation Rule</label>
+                    <select id="ruleOperator" class="form-select">
+                        <option value="">-- No Validation --</option>
+                        <option value="lte">Y ≤ X</option>
+                        <option value="lt">Y &lt; X</option>
+                        <option value="gte">Y ≥ X</option>
+                        <option value="gt">Y &gt; X</option>
+                    </select>
+                    <p class="help-text">Failed points shown in red</p>
+                </div>
+            </div>
+            
+            <div class="section-header" style="margin-top: 20px;">SUBPLOT OPTIONS (Optional)</div>
+            <div class="form-row-4">
+                <div class="form-group">
+                    <label class="form-label">Select Year Column</label>
+                    <select id="yearColumn" class="form-select"><option value="">-- None (Single Plot) --</option></select>
+                    <p class="help-text">Creates separate plot per year</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Columns</label>
+                    <select id="gridCols" class="form-select">
+                        <option value="2">2 Columns</option>
+                        <option value="3" selected>3 Columns</option>
+                        <option value="4">4 Columns</option>
+                        <option value="5">5 Columns</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chart Height per Row</label>
+                    <select id="chartHeight" class="form-select">
+                        <option value="300">300px (Compact)</option>
+                        <option value="350" selected>350px (Standard)</option>
+                        <option value="400">400px (Large)</option>
+                        <option value="450">450px (Extra Large)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-row" style="margin-top: 25px;">
                         <input type="checkbox" id="showReferenceLine" checked>
-                        <label for="showReferenceLine">Show Y = X Reference Line</label>
+                        <label for="showReferenceLine">Show Y = X Line</label>
                     </div>
-                </div>
-
-                <div class="axis-config">
-                    <h5>⚖️ Coherency Rule (Optional)</h5>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Validation Rule</label>
-                            <select id="ruleOperator" class="form-select">
-                                <option value="">-- No Validation --</option>
-                                <option value="lte">Y ≤ X (Y should not exceed X)</option>
-                                <option value="lt">Y &lt; X (Y strictly less than X)</option>
-                                <option value="gte">Y ≥ X (Y should be at least X)</option>
-                                <option value="gt">Y &gt; X (Y strictly greater than X)</option>
-                                <option value="eq">Y = X (Y should equal X)</option>
-                                <option value="range">Y within % range of X</option>
-                            </select>
-                            <p class="help-text">Points failing the rule will be highlighted in red</p>
-                        </div>
-                        <div class="form-group" id="rangeInputs" style="display: none;">
-                            <label class="form-label">Range (%)</label>
-                            <div style="display: flex; gap: 10px; align-items: center;">
-                                <input type="number" id="rangeMin" class="form-input" placeholder="Min %" style="width: 100px;">
-                                <span>to</span>
-                                <input type="number" id="rangeMax" class="form-input" placeholder="Max %" style="width: 100px;">
-                            </div>
-                            <p class="help-text">Y should be within this % range of X</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="button-group">
-                    <button class="btn-primary" id="generateBtn">📊 GENERATE PLOT</button>
                 </div>
             </div>
+            <button class="btn-primary" onclick="generatePlot()">📊 GENERATE PLOT</button>
         </div>
 
-        <!-- Chart Section -->
         <div class="content-card hidden" id="chartSection">
-            <div class="content-inner">
-                <div class="section-header">
-                    <div class="section-icon">3</div>
-                    <div class="section-title">1V1 SCATTER PLOT</div>
+            <div class="section-header">3. VISUALIZATION</div>
+            
+            <!-- Summary Cards -->
+            <div class="summary-cards" id="summaryCards">
+                <div class="summary-card">
+                    <div class="value" id="totalPoints">0</div>
+                    <div class="label">Total Points</div>
                 </div>
-
-                <div class="plot-container" id="scatterPlot"></div>
-
-                <div class="button-group">
-                    <button class="btn-gold" id="exportPngBtn">📥 EXPORT PNG</button>
-                    <button class="btn-gold" id="exportSvgBtn">📥 EXPORT SVG</button>
+                <div class="summary-card passed">
+                    <div class="value" id="totalPassed">0</div>
+                    <div class="label">Passed</div>
                 </div>
+                <div class="summary-card failed">
+                    <div class="value" id="totalFailed">0</div>
+                    <div class="label">Failed</div>
+                </div>
+                <div class="summary-card">
+                    <div class="value" id="passRate">0%</div>
+                    <div class="label">Pass Rate</div>
+                </div>
+            </div>
+            
+            <div class="plot-container" id="plotArea"></div>
+            
+            <!-- Summary Stats Table (for subplots) -->
+            <div id="statsTableContainer" class="hidden" style="margin-top: 20px;">
+                <div class="section-header">SUMMARY BY YEAR</div>
+                <table class="stats-table" id="statsTable">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Total</th>
+                            <th>Passed</th>
+                            <th>Failed</th>
+                            <th>Pass Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statsTableBody"></tbody>
+                </table>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-gold" onclick="exportPlot('png')">📥 PNG</button>
+                <button class="btn-gold" onclick="exportPlot('svg')">📥 SVG</button>
+                <button class="btn-gold" onclick="exportStats()">📥 Export Stats CSV</button>
             </div>
         </div>
 
-        <div class="page-footer">
-            <strong>Coherency Check Tool - ICF-SL Data Quality Suite</strong>
-            <p>Informatics Consultancy Firm-Sierra Leone (ICF-SL) | Data-Driven Solutions for Health and Development</p>
-        </div>
+        <div class="page-footer">Informatics Consultancy Firm-Sierra Leone (ICF-SL)</div>
     </div>
 
     <script>
-        // Global state
-        var rawData = [];
-        var numericColumns = [];
-        var allColumns = [];
+        var rawData = [], allColumns = [], numericCols = [];
+        var summaryStats = [];
 
-        // Wait for DOM to be ready
-        document.addEventListener('DOMContentLoaded', function() {
-            // File upload handling
-            var uploadZone = document.getElementById('uploadZone');
-            var fileInput = document.getElementById('fileInput');
+        function showLoading(t, p) {
+            document.getElementById('loadingText').textContent = t || 'Processing...';
+            document.getElementById('loadingProgress').style.width = (p || 0) + '%';
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+        function notify(msg, type) {
+            var n = document.getElementById('notification');
+            n.textContent = msg; n.className = 'notification ' + type;
+            setTimeout(function() { n.className = 'notification'; }, 3000);
+        }
 
-            uploadZone.addEventListener('click', function() {
-                fileInput.click();
-            });
-            
-            uploadZone.addEventListener('dragover', function(e) {
-                e.preventDefault();
-                uploadZone.classList.add('dragover');
-            });
-            
-            uploadZone.addEventListener('dragleave', function() {
-                uploadZone.classList.remove('dragover');
-            });
-            
-            uploadZone.addEventListener('drop', function(e) {
-                e.preventDefault();
-                uploadZone.classList.remove('dragover');
-                if (e.dataTransfer.files.length) {
-                    handleFile(e.dataTransfer.files[0]);
-                }
-            });
-            
-            fileInput.addEventListener('change', function(e) {
-                if (e.target.files.length) {
-                    handleFile(e.target.files[0]);
-                }
-            });
-
-            // Rule operator change
-            document.getElementById('ruleOperator').addEventListener('change', function() {
-                document.getElementById('rangeInputs').style.display = this.value === 'range' ? 'block' : 'none';
-            });
-
-            // Generate button
-            document.getElementById('generateBtn').addEventListener('click', generatePlot);
-
-            // Export buttons
-            document.getElementById('exportPngBtn').addEventListener('click', function() {
-                exportPlot('png');
-            });
-            document.getElementById('exportSvgBtn').addEventListener('click', function() {
-                exportPlot('svg');
-            });
-        });
+        document.getElementById('uploadZone').onclick = function() { document.getElementById('fileInput').click(); };
+        document.getElementById('fileInput').onchange = function(e) { if (e.target.files.length) handleFile(e.target.files[0]); };
 
         function handleFile(file) {
-            var fileName = file.name.toLowerCase();
-            var isCSV = fileName.endsWith('.csv');
-            var isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
-
-            if (!isCSV && !isExcel) {
-                showNotification('Please upload a CSV or Excel file', 'error');
-                return;
+            var name = file.name.toLowerCase();
+            if (!name.endsWith('.csv') && !name.endsWith('.xlsx') && !name.endsWith('.xls')) {
+                notify('Upload CSV or Excel file', 'error'); return;
             }
-
-            if (isCSV) {
+            showLoading('Reading file...', 20);
+            
+            if (name.endsWith('.csv')) {
                 Papa.parse(file, {
-                    header: true,
-                    dynamicTyping: true,
-                    skipEmptyLines: true,
-                    complete: function(results) {
-                        processData(results.data, results.meta.fields || [], file.name);
-                    },
-                    error: function(error) {
-                        showNotification('Error parsing CSV: ' + error.message, 'error');
-                    }
+                    header: true, dynamicTyping: true, skipEmptyLines: true,
+                    complete: function(r) { processData(r.data, r.meta.fields || [], file.name); },
+                    error: function(e) { hideLoading(); notify('Error: ' + e.message, 'error'); }
                 });
             } else {
                 var reader = new FileReader();
                 reader.onload = function(e) {
                     try {
-                        var data = new Uint8Array(e.target.result);
-                        var workbook = XLSX.read(data, { type: 'array' });
-                        var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                        var jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-                        var columns = jsonData.length > 0 ? Object.keys(jsonData[0]) : [];
-                        processData(jsonData, columns, file.name);
-                    } catch (error) {
-                        showNotification('Error parsing Excel: ' + error.message, 'error');
-                    }
+                        var wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+                        var data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''});
+                        var cols = data.length ? Object.keys(data[0]) : [];
+                        processData(data, cols, file.name);
+                    } catch(err) { hideLoading(); notify('Error: ' + err.message, 'error'); }
                 };
                 reader.readAsArrayBuffer(file);
             }
         }
 
-        function processData(data, columns, fileName) {
-            rawData = data;
-            allColumns = columns;
+        function processData(data, cols, fname) {
+            showLoading('Analyzing columns...', 60);
+            rawData = data; allColumns = cols;
+            numericCols = [];
             
-            // Identify numeric columns
-            numericColumns = allColumns.filter(function(col) {
-                var validValues = rawData.filter(function(row) {
-                    return row[col] !== null && row[col] !== undefined && row[col] !== '';
-                });
-                if (validValues.length === 0) return false;
-                return validValues.some(function(row) {
-                    return typeof row[col] === 'number' || !isNaN(parseFloat(row[col]));
-                });
-            });
+            for (var i = 0; i < cols.length; i++) {
+                var col = cols[i], numCount = 0, total = 0;
+                for (var j = 0; j < Math.min(data.length, 50); j++) {
+                    var v = data[j][col];
+                    if (v !== null && v !== undefined && v !== '') {
+                        total++;
+                        if (typeof v === 'number' || !isNaN(parseFloat(v))) numCount++;
+                    }
+                }
+                if (total > 0 && numCount/total > 0.5) numericCols.push(col);
+            }
 
-            document.getElementById('uploadZone').classList.add('loaded');
-            document.getElementById('fileInfo').classList.add('show');
-            document.getElementById('fileName').textContent = fileName;
-            document.getElementById('fileDetails').textContent = 
-                rawData.length + ' rows × ' + allColumns.length + ' columns (' + numericColumns.length + ' numeric)';
-
-            populateSelectors();
-            document.getElementById('configSection').classList.remove('hidden');
-            showNotification('File loaded successfully!', 'success');
+            showLoading('Ready!', 100);
+            setTimeout(function() {
+                document.getElementById('uploadZone').classList.add('loaded');
+                document.getElementById('fileInfo').classList.add('show');
+                document.getElementById('fileName').textContent = fname;
+                document.getElementById('fileDetails').textContent = data.length + ' rows, ' + numericCols.length + ' numeric cols';
+                populateSelectors();
+                document.getElementById('configSection').classList.remove('hidden');
+                hideLoading();
+                notify('Loaded ' + data.length + ' rows', 'success');
+            }, 200);
         }
 
         function populateSelectors() {
-            var xSelect = document.getElementById('xVariable');
-            var ySelect = document.getElementById('yVariable');
-            var groupSelect = document.getElementById('groupVariable');
-            var tooltipSelect = document.getElementById('tooltipField');
-
-            // X and Y get numeric columns
-            xSelect.innerHTML = '<option value="">-- Select Variable --</option>';
-            ySelect.innerHTML = '<option value="">-- Select Variable --</option>';
+            var x = document.getElementById('xVariable');
+            var y = document.getElementById('yVariable');
+            var c = document.getElementById('colorVariable');
+            var t = document.getElementById('tooltipField');
+            var yr = document.getElementById('yearColumn');
             
-            numericColumns.forEach(function(col) {
-                var opt1 = document.createElement('option');
-                opt1.value = col;
-                opt1.textContent = col;
-                xSelect.appendChild(opt1);
-                
-                var opt2 = document.createElement('option');
-                opt2.value = col;
-                opt2.textContent = col;
-                ySelect.appendChild(opt2);
-            });
-
-            // Group and tooltip get all columns
-            groupSelect.innerHTML = '<option value="">-- None --</option>';
-            tooltipSelect.innerHTML = '<option value="">-- None --</option>';
+            x.innerHTML = '<option value="">-- Select --</option>';
+            y.innerHTML = '<option value="">-- Select --</option>';
+            for (var i = 0; i < numericCols.length; i++) {
+                x.innerHTML += '<option value="'+numericCols[i]+'">'+numericCols[i]+'</option>';
+                y.innerHTML += '<option value="'+numericCols[i]+'">'+numericCols[i]+'</option>';
+            }
             
-            allColumns.forEach(function(col) {
-                var opt1 = document.createElement('option');
-                opt1.value = col;
-                opt1.textContent = col;
-                groupSelect.appendChild(opt1);
-                
-                var opt2 = document.createElement('option');
-                opt2.value = col;
-                opt2.textContent = col;
-                tooltipSelect.appendChild(opt2);
-            });
+            c.innerHTML = '<option value="">-- None --</option>';
+            t.innerHTML = '<option value="">-- None --</option>';
+            yr.innerHTML = '<option value="">-- None (Single Plot) --</option>';
+            for (var i = 0; i < allColumns.length; i++) {
+                c.innerHTML += '<option value="'+allColumns[i]+'">'+allColumns[i]+'</option>';
+                t.innerHTML += '<option value="'+allColumns[i]+'">'+allColumns[i]+'</option>';
+                yr.innerHTML += '<option value="'+allColumns[i]+'">'+allColumns[i]+'</option>';
+            }
         }
 
-        function checkRule(x, y, rule, rangeMin, rangeMax) {
+        function checkRule(x, y, rule) {
             if (!rule) return true;
-            switch(rule) {
-                case 'lte': return y <= x;
-                case 'lt': return y < x;
-                case 'gte': return y >= x;
-                case 'gt': return y > x;
-                case 'eq': return y === x;
-                case 'range':
-                    if (x === 0) return false;
-                    var ratio = (y / x) * 100;
-                    return ratio >= rangeMin && ratio <= rangeMax;
-                default: return true;
-            }
+            if (rule === 'lte') return y <= x;
+            if (rule === 'lt') return y < x;
+            if (rule === 'gte') return y >= x;
+            if (rule === 'gt') return y > x;
+            return true;
+        }
+
+        function updateSummaryCards(total, passed, failed) {
+            document.getElementById('totalPoints').textContent = total.toLocaleString();
+            document.getElementById('totalPassed').textContent = passed.toLocaleString();
+            document.getElementById('totalFailed').textContent = failed.toLocaleString();
+            document.getElementById('passRate').textContent = total > 0 ? Math.round(passed/total*100) + '%' : '0%';
         }
 
         function generatePlot() {
             var xVar = document.getElementById('xVariable').value;
             var yVar = document.getElementById('yVariable').value;
+            if (!xVar || !yVar) { notify('Select X and Y variables', 'error'); return; }
 
-            if (!xVar || !yVar) {
-                showNotification('Please select both X and Y variables', 'error');
-                return;
-            }
+            showLoading('Generating plot...', 30);
 
-            var xLabel = document.getElementById('xLabel').value || xVar;
-            var yLabel = document.getElementById('yLabel').value || yVar;
-            var groupVar = document.getElementById('groupVariable').value;
-            var tooltipField = document.getElementById('tooltipField').value;
-            var showRefLine = document.getElementById('showReferenceLine').checked;
-            var rule = document.getElementById('ruleOperator').value;
-            var rangeMin = parseFloat(document.getElementById('rangeMin').value) || 0;
-            var rangeMax = parseFloat(document.getElementById('rangeMax').value) || 100;
+            requestAnimationFrame(function() {
+                setTimeout(function() {
+                    try {
+                        var xLbl = document.getElementById('xLabel').value || xVar;
+                        var yLbl = document.getElementById('yLabel').value || yVar;
+                        var colorVar = document.getElementById('colorVariable').value;
+                        var tooltipField = document.getElementById('tooltipField').value;
+                        var yearCol = document.getElementById('yearColumn').value;
+                        var rule = document.getElementById('ruleOperator').value;
+                        var showRef = document.getElementById('showReferenceLine').checked;
+                        var nCols = parseInt(document.getElementById('gridCols').value);
+                        var rowHeight = parseInt(document.getElementById('chartHeight').value);
 
-            // Filter valid data
-            var validData = rawData.filter(function(row) {
-                var x = parseFloat(row[xVar]);
-                var y = parseFloat(row[yVar]);
-                return !isNaN(x) && !isNaN(y);
+                        if (yearCol) {
+                            generateFacetedPlot(xVar, yVar, xLbl, yLbl, colorVar, tooltipField, yearCol, rule, showRef, nCols, rowHeight);
+                        } else {
+                            generateSinglePlot(xVar, yVar, xLbl, yLbl, colorVar, tooltipField, rule, showRef);
+                        }
+                    } catch(err) {
+                        hideLoading();
+                        notify('Error: ' + err.message, 'error');
+                        console.error(err);
+                    }
+                }, 50);
             });
+        }
 
-            if (validData.length === 0) {
-                showNotification('No valid numeric data found for selected variables', 'error');
-                return;
+        function generateSinglePlot(xVar, yVar, xLbl, yLbl, colorVar, tooltipField, rule, showRef) {
+            var passed = {x:[], y:[], t:[]}, failed = {x:[], y:[], t:[]}, groups = {};
+            var minVal = Infinity, maxVal = -Infinity;
+
+            for (var i = 0; i < rawData.length; i++) {
+                var row = rawData[i];
+                var xVal = parseFloat(row[xVar]);
+                var yVal = parseFloat(row[yVar]);
+                if (isNaN(xVal) || isNaN(yVal)) continue;
+
+                minVal = Math.min(minVal, xVal, yVal);
+                maxVal = Math.max(maxVal, xVal, yVal);
+                var txt = tooltipField ? String(row[tooltipField] || '') : '';
+
+                if (colorVar && !rule) {
+                    var grp = String(row[colorVar] || 'N/A');
+                    if (!groups[grp]) groups[grp] = {x:[], y:[], t:[]};
+                    groups[grp].x.push(xVal); groups[grp].y.push(yVal); groups[grp].t.push(txt);
+                } else if (rule) {
+                    if (checkRule(xVal, yVal, rule)) {
+                        passed.x.push(xVal); passed.y.push(yVal); passed.t.push(txt);
+                    } else {
+                        failed.x.push(xVal); failed.y.push(yVal); failed.t.push(txt);
+                    }
+                } else {
+                    passed.x.push(xVal); passed.y.push(yVal); passed.t.push(txt);
+                }
             }
+
+            var totalPts = passed.x.length + failed.x.length + Object.keys(groups).reduce(function(s,k){return s+groups[k].x.length;},0);
+            if (totalPts === 0) { hideLoading(); notify('No valid data', 'error'); return; }
+
+            // Update summary
+            updateSummaryCards(totalPts, passed.x.length, failed.x.length);
+            document.getElementById('statsTableContainer').classList.add('hidden');
+            summaryStats = [{year: 'All', total: totalPts, passed: passed.x.length, failed: failed.x.length}];
+
+            showLoading('Rendering ' + totalPts + ' points...', 60);
 
             var traces = [];
-            var colorPalette = ['#004080', '#28a745', '#dc3545', '#ffc107', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997', '#e83e8c', '#6c757d'];
+            var colors = ['#004080','#28a745','#dc3545','#ffc107','#17a2b8','#6f42c1','#fd7e14','#20c997'];
+            var useWebGL = totalPts > 1000;
+            var scatterType = useWebGL ? 'scattergl' : 'scatter';
 
-            if (rule && !groupVar) {
-                // With validation rule - split into pass/fail
-                var passedData = [];
-                var failedData = [];
-                
-                validData.forEach(function(row) {
-                    var x = parseFloat(row[xVar]);
-                    var y = parseFloat(row[yVar]);
-                    if (checkRule(x, y, rule, rangeMin, rangeMax)) {
-                        passedData.push(row);
-                    } else {
-                        failedData.push(row);
-                    }
-                });
-
-                if (passedData.length > 0) {
+            if (rule) {
+                if (passed.x.length > 0) {
                     traces.push({
-                        x: passedData.map(function(row) { return parseFloat(row[xVar]); }),
-                        y: passedData.map(function(row) { return parseFloat(row[yVar]); }),
-                        mode: 'markers',
-                        type: 'scatter',
-                        name: 'Passed (' + passedData.length + ')',
-                        text: passedData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
-                        hovertemplate: tooltipField 
-                            ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Passed</extra>'
-                            : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Passed</extra>',
-                        marker: {
-                            size: 10,
-                            color: '#28a745',
-                            opacity: 0.7,
-                            line: { width: 1, color: '#1e7b34' }
-                        }
+                        x: passed.x, y: passed.y, text: passed.t,
+                        type: scatterType, mode: 'markers', name: 'Passed (' + passed.x.length + ')',
+                        hovertemplate: tooltipField ? '<b>%{text}</b><br>'+xLbl+': %{x}<br>'+yLbl+': %{y}<extra></extra>' : xLbl+': %{x}<br>'+yLbl+': %{y}<extra></extra>',
+                        marker: {size: 8, color: '#28a745', opacity: 0.7}
                     });
                 }
-
-                if (failedData.length > 0) {
+                if (failed.x.length > 0) {
                     traces.push({
-                        x: failedData.map(function(row) { return parseFloat(row[xVar]); }),
-                        y: failedData.map(function(row) { return parseFloat(row[yVar]); }),
-                        mode: 'markers',
-                        type: 'scatter',
-                        name: 'Failed (' + failedData.length + ')',
-                        text: failedData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
-                        hovertemplate: tooltipField 
-                            ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Failed</extra>'
-                            : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Failed</extra>',
-                        marker: {
-                            size: 10,
-                            color: '#dc3545',
-                            opacity: 0.7,
-                            line: { width: 1, color: '#a71d2a' }
-                        }
+                        x: failed.x, y: failed.y, text: failed.t,
+                        type: scatterType, mode: 'markers', name: 'Failed (' + failed.x.length + ')',
+                        hovertemplate: tooltipField ? '<b>%{text}</b><br>'+xLbl+': %{x}<br>'+yLbl+': %{y}<extra></extra>' : xLbl+': %{x}<br>'+yLbl+': %{y}<extra></extra>',
+                        marker: {size: 8, color: '#dc3545', opacity: 0.7}
                     });
                 }
-            } else if (groupVar) {
-                // Group data by category
-                var groups = {};
-                validData.forEach(function(row) {
-                    var group = row[groupVar] || 'Unknown';
-                    if (!groups[group]) groups[group] = [];
-                    groups[group].push(row);
-                });
-
-                Object.keys(groups).sort().forEach(function(group, i) {
-                    var groupData = groups[group];
+            } else if (colorVar) {
+                var grpNames = Object.keys(groups).sort();
+                for (var gi = 0; gi < grpNames.length; gi++) {
+                    var g = groups[grpNames[gi]];
                     traces.push({
-                        x: groupData.map(function(row) { return parseFloat(row[xVar]); }),
-                        y: groupData.map(function(row) { return parseFloat(row[yVar]); }),
-                        mode: 'markers',
-                        type: 'scatter',
-                        name: group,
-                        text: groupData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
-                        hovertemplate: tooltipField 
-                            ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>' + group + '</extra>'
-                            : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>' + group + '</extra>',
-                        marker: {
-                            size: 10,
-                            color: colorPalette[i % colorPalette.length],
-                            opacity: 0.7,
-                            line: { width: 1, color: '#333' }
-                        }
+                        x: g.x, y: g.y, text: g.t,
+                        type: scatterType, mode: 'markers', name: grpNames[gi],
+                        marker: {size: 8, color: colors[gi % colors.length], opacity: 0.7}
                     });
-                });
+                }
             } else {
-                // Single trace - no rule, no grouping
                 traces.push({
-                    x: validData.map(function(row) { return parseFloat(row[xVar]); }),
-                    y: validData.map(function(row) { return parseFloat(row[yVar]); }),
-                    mode: 'markers',
-                    type: 'scatter',
-                    name: 'Data Points',
-                    text: validData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
-                    hovertemplate: tooltipField 
-                        ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra></extra>'
-                        : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra></extra>',
-                    marker: {
-                        size: 10,
-                        color: '#004080',
-                        opacity: 0.7,
-                        line: { width: 1, color: '#002850' }
-                    }
+                    x: passed.x, y: passed.y, text: passed.t,
+                    type: scatterType, mode: 'markers', name: 'Data',
+                    marker: {size: 8, color: '#004080', opacity: 0.7}
                 });
             }
 
-            // Add Y = X reference line
-            if (showRefLine) {
-                var allX = validData.map(function(row) { return parseFloat(row[xVar]); });
-                var allY = validData.map(function(row) { return parseFloat(row[yVar]); });
-                var minVal = Math.min.apply(null, allX.concat(allY));
-                var maxVal = Math.max.apply(null, allX.concat(allY));
-                
+            if (showRef && minVal < Infinity) {
                 traces.push({
-                    x: [minVal, maxVal],
-                    y: [minVal, maxVal],
-                    mode: 'lines',
-                    type: 'scatter',
-                    name: 'Y = X',
-                    line: { color: '#004080', width: 2, dash: 'dash' }
+                    x: [minVal, maxVal], y: [minVal, maxVal],
+                    type: 'scatter', mode: 'lines', name: 'Y = X',
+                    line: {color: '#004080', width: 2, dash: 'dash'}
                 });
             }
 
             var layout = {
-                title: {
-                    text: '<b>' + yLabel + ' vs ' + xLabel + '</b>',
-                    font: { family: 'Oswald', size: 20, color: '#004080' }
-                },
-                xaxis: {
-                    title: { text: xLabel, font: { family: 'Oswald', size: 14, color: '#004080' } },
-                    gridcolor: '#e0e0e0',
-                    zeroline: true,
-                    zerolinecolor: '#ccc'
-                },
-                yaxis: {
-                    title: { text: yLabel, font: { family: 'Oswald', size: 14, color: '#004080' } },
-                    gridcolor: '#e0e0e0',
-                    zeroline: true,
-                    zerolinecolor: '#ccc'
-                },
-                font: { family: 'Oswald' },
-                legend: { orientation: 'h', y: -0.15 },
+                title: {text: '<b>'+yLbl+' vs '+xLbl+'</b>', font: {family:'Oswald', size:18, color:'#004080'}},
+                xaxis: {title: xLbl, gridcolor: '#e0e0e0'},
+                yaxis: {title: yLbl, gridcolor: '#e0e0e0'},
+                font: {family: 'Oswald'},
                 hovermode: 'closest',
-                plot_bgcolor: '#fafafa',
-                paper_bgcolor: '#ffffff',
-                margin: { t: 80, b: 80, l: 80, r: 40 }
+                legend: {orientation: 'h', y: -0.15},
+                height: 550,
+                margin: {t: 60, b: 80, l: 70, r: 30}
             };
 
-            Plotly.newPlot('scatterPlot', traces, layout, { responsive: true });
-            document.getElementById('chartSection').classList.remove('hidden');
-            
-            // Scroll to chart
-            document.getElementById('chartSection').scrollIntoView({ behavior: 'smooth' });
-            showNotification('Plot generated with ' + validData.length + ' data points', 'success');
-        }
-
-        function exportPlot(format) {
-            Plotly.downloadImage('scatterPlot', {
-                format: format,
-                width: 1200,
-                height: 800,
-                filename: 'coherency_plot_' + new Date().toISOString().slice(0, 10)
+            Plotly.newPlot('plotArea', traces, layout, {responsive: true}).then(function() {
+                document.getElementById('chartSection').classList.remove('hidden');
+                hideLoading();
+                document.getElementById('chartSection').scrollIntoView({behavior: 'smooth'});
+                notify('Done! ' + totalPts + ' points', 'success');
             });
-            showNotification('Plot exported as ' + format.toUpperCase(), 'success');
         }
 
-        function showNotification(message, type) {
-            var notification = document.getElementById('notification');
-            notification.textContent = message;
-            notification.className = 'notification ' + type;
-            setTimeout(function() {
-                notification.className = 'notification';
-            }, 4000);
+        function generateFacetedPlot(xVar, yVar, xLbl, yLbl, colorVar, tooltipField, yearCol, rule, showRef, nCols, rowHeight) {
+            showLoading('Building subplots...', 40);
+
+            // Get year values
+            var yearValues = [], yearSet = {};
+            for (var i = 0; i < rawData.length; i++) {
+                var yv = String(rawData[i][yearCol] || '');
+                if (yv !== '' && !yearSet[yv]) { yearSet[yv] = 1; yearValues.push(yv); }
+            }
+            yearValues.sort();
+
+            var nYears = yearValues.length;
+            if (nYears === 0) { hideLoading(); notify('No year values found', 'error'); return; }
+
+            var nRows = Math.ceil(nYears / nCols);
+
+            showLoading('Creating ' + nYears + ' subplots...', 50);
+
+            // Group data by year
+            var yearData = {};
+            for (var i = 0; i < yearValues.length; i++) yearData[yearValues[i]] = [];
+            for (var i = 0; i < rawData.length; i++) {
+                var yv = String(rawData[i][yearCol] || '');
+                if (yearData[yv]) yearData[yv].push(rawData[i]);
+            }
+
+            var traces = [], annotations = [];
+            var globalMin = Infinity, globalMax = -Infinity;
+            summaryStats = [];
+            var grandTotal = 0, grandPassed = 0, grandFailed = 0;
+
+            // Calculate global min/max
+            for (var i = 0; i < rawData.length; i++) {
+                var xv = parseFloat(rawData[i][xVar]);
+                var yv = parseFloat(rawData[i][yVar]);
+                if (!isNaN(xv) && !isNaN(yv)) {
+                    globalMin = Math.min(globalMin, xv, yv);
+                    globalMax = Math.max(globalMax, xv, yv);
+                }
+            }
+
+            for (var yi = 0; yi < yearValues.length; yi++) {
+                var yearVal = yearValues[yi];
+                var data = yearData[yearVal];
+                var xAxisId = yi === 0 ? 'x' : 'x' + (yi + 1);
+                var yAxisId = yi === 0 ? 'y' : 'y' + (yi + 1);
+
+                var passed = {x:[], y:[], t:[]}, failed = {x:[], y:[], t:[]};
+
+                for (var i = 0; i < data.length; i++) {
+                    var row = data[i];
+                    var xVal = parseFloat(row[xVar]);
+                    var yVal = parseFloat(row[yVar]);
+                    if (isNaN(xVal) || isNaN(yVal)) continue;
+                    var txt = tooltipField ? String(row[tooltipField] || '') : '';
+
+                    if (rule && !checkRule(xVal, yVal, rule)) {
+                        failed.x.push(xVal); failed.y.push(yVal); failed.t.push(txt);
+                    } else {
+                        passed.x.push(xVal); passed.y.push(yVal); passed.t.push(txt);
+                    }
+                }
+
+                var yearTotal = passed.x.length + failed.x.length;
+                grandTotal += yearTotal;
+                grandPassed += passed.x.length;
+                grandFailed += failed.x.length;
+
+                summaryStats.push({
+                    year: yearVal,
+                    total: yearTotal,
+                    passed: passed.x.length,
+                    failed: failed.x.length,
+                    rate: yearTotal > 0 ? Math.round(passed.x.length / yearTotal * 100) : 0
+                });
+
+                if (passed.x.length > 0) {
+                    traces.push({
+                        x: passed.x, y: passed.y, text: passed.t,
+                        type: 'scatter', mode: 'markers',
+                        name: rule ? 'Passed' : 'Data', showlegend: yi === 0,
+                        hovertemplate: '<b>' + yearVal + '</b><br>' + xLbl + ': %{x}<br>' + yLbl + ': %{y}<extra></extra>',
+                        marker: {size: 5, color: rule ? '#28a745' : '#004080', opacity: 0.6},
+                        xaxis: xAxisId, yaxis: yAxisId
+                    });
+                }
+                if (failed.x.length > 0) {
+                    traces.push({
+                        x: failed.x, y: failed.y, text: failed.t,
+                        type: 'scatter', mode: 'markers',
+                        name: 'Failed', showlegend: yi === 0,
+                        hovertemplate: '<b>' + yearVal + '</b><br>' + xLbl + ': %{x}<br>' + yLbl + ': %{y}<extra></extra>',
+                        marker: {size: 5, color: '#dc3545', opacity: 0.6},
+                        xaxis: xAxisId, yaxis: yAxisId
+                    });
+                }
+
+                if (showRef && globalMin < Infinity) {
+                    traces.push({
+                        x: [globalMin, globalMax], y: [globalMin, globalMax],
+                        type: 'scatter', mode: 'lines',
+                        name: 'Y=X', showlegend: yi === 0,
+                        line: {color: '#004080', width: 1.5, dash: 'dash'},
+                        xaxis: xAxisId, yaxis: yAxisId
+                    });
+                }
+
+                // Subplot title with stats
+                var titleText = '<b>' + yearVal + '</b>';
+                if (rule) {
+                    titleText += ' <span style="color:#28a745">✓' + passed.x.length + '</span> <span style="color:#dc3545">✗' + failed.x.length + '</span>';
+                }
+
+                annotations.push({
+                    text: titleText,
+                    font: {size: 12, color: '#004080', family: 'Oswald'},
+                    showarrow: false,
+                    xref: 'x' + (yi === 0 ? '' : (yi + 1)) + ' domain',
+                    yref: 'y' + (yi === 0 ? '' : (yi + 1)) + ' domain',
+                    x: 0.5, y: 1.08, xanchor: 'center'
+                });
+            }
+
+            // Update summary cards
+            updateSummaryCards(grandTotal, grandPassed, grandFailed);
+
+            // Build stats table
+            var tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = '';
+            for (var i = 0; i < summaryStats.length; i++) {
+                var s = summaryStats[i];
+                tbody.innerHTML += '<tr><td>' + s.year + '</td><td>' + s.total + '</td><td class="passed">' + s.passed + '</td><td class="failed">' + s.failed + '</td><td>' + s.rate + '%</td></tr>';
+            }
+            tbody.innerHTML += '<tr class="total-row"><td><b>TOTAL</b></td><td><b>' + grandTotal + '</b></td><td class="passed"><b>' + grandPassed + '</b></td><td class="failed"><b>' + grandFailed + '</b></td><td><b>' + (grandTotal > 0 ? Math.round(grandPassed/grandTotal*100) : 0) + '%</b></td></tr>';
+            
+            if (rule) {
+                document.getElementById('statsTableContainer').classList.remove('hidden');
+            } else {
+                document.getElementById('statsTableContainer').classList.add('hidden');
+            }
+
+            showLoading('Rendering...', 80);
+
+            var totalHeight = nRows * rowHeight + 100;
+
+            var layout = {
+                title: {text: '<b>' + yLbl + ' vs ' + xLbl + ' (by ' + yearCol + ')</b>', font: {family: 'Oswald', size: 18, color: '#004080'}},
+                font: {family: 'Oswald'},
+                showlegend: true,
+                legend: {orientation: 'h', y: -0.02, x: 0.5, xanchor: 'center'},
+                annotations: annotations,
+                grid: {rows: nRows, columns: nCols, pattern: 'independent', xgap: 0.08, ygap: 0.12},
+                height: totalHeight,
+                margin: {t: 70, b: 50, l: 60, r: 30}
+            };
+
+            for (var yi = 0; yi < yearValues.length; yi++) {
+                var xKey = yi === 0 ? 'xaxis' : 'xaxis' + (yi + 1);
+                var yKey = yi === 0 ? 'yaxis' : 'yaxis' + (yi + 1);
+                layout[xKey] = {
+                    tickfont: {size: 10},
+                    title: yi >= yearValues.length - nCols ? {text: xLbl, font: {size: 11}} : null,
+                    gridcolor: '#e0e0e0',
+                    range: [globalMin * 0.95, globalMax * 1.05]
+                };
+                layout[yKey] = {
+                    tickfont: {size: 10},
+                    title: yi % nCols === 0 ? {text: yLbl, font: {size: 11}} : null,
+                    gridcolor: '#e0e0e0',
+                    range: [globalMin * 0.95, globalMax * 1.05]
+                };
+            }
+
+            Plotly.newPlot('plotArea', traces, layout, {responsive: true}).then(function() {
+                document.getElementById('chartSection').classList.remove('hidden');
+                hideLoading();
+                document.getElementById('chartSection').scrollIntoView({behavior: 'smooth'});
+                notify('Done! ' + nYears + ' subplots created', 'success');
+            });
+        }
+
+        function exportPlot(fmt) {
+            var h = document.getElementById('plotArea').offsetHeight || 700;
+            Plotly.downloadImage('plotArea', {format: fmt, width: 1600, height: Math.max(700, h), filename: 'coherency_plot'});
+        }
+
+        function exportStats() {
+            if (summaryStats.length === 0) {
+                notify('No stats to export', 'error');
+                return;
+            }
+            var csv = 'Year,Total,Passed,Failed,Pass Rate\n';
+            var grandTotal = 0, grandPassed = 0, grandFailed = 0;
+            for (var i = 0; i < summaryStats.length; i++) {
+                var s = summaryStats[i];
+                csv += s.year + ',' + s.total + ',' + s.passed + ',' + s.failed + ',' + (s.rate || Math.round(s.passed/s.total*100)) + '%\n';
+                grandTotal += s.total;
+                grandPassed += s.passed;
+                grandFailed += s.failed;
+            }
+            csv += 'TOTAL,' + grandTotal + ',' + grandPassed + ',' + grandFailed + ',' + Math.round(grandPassed/grandTotal*100) + '%\n';
+            
+            var blob = new Blob([csv], {type: 'text/csv'});
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'coherency_stats.csv';
+            a.click();
+            notify('Stats exported', 'success');
         }
     </script>
 </body>
