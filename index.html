@@ -176,16 +176,16 @@
                 </div>
 
                 <div class="axis-config">
-                    <h5>⚖️ Coherency Rules (Optional)</h5>
+                    <h5>⚖️ Coherency Rule (Optional)</h5>
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Validation Rule</label>
                             <select id="ruleOperator" class="form-select">
                                 <option value="">-- No Validation --</option>
                                 <option value="lte">Y ≤ X (Y should not exceed X)</option>
-                                <option value="lt">Y < X (Y strictly less than X)</option>
+                                <option value="lt">Y &lt; X (Y strictly less than X)</option>
                                 <option value="gte">Y ≥ X (Y should be at least X)</option>
-                                <option value="gt">Y > X (Y strictly greater than X)</option>
+                                <option value="gt">Y &gt; X (Y strictly greater than X)</option>
                                 <option value="eq">Y = X (Y should equal X)</option>
                                 <option value="range">Y within % range of X</option>
                             </select>
@@ -204,7 +204,7 @@
                 </div>
 
                 <div class="button-group">
-                    <button class="btn-primary" onclick="generatePlot()">📊 GENERATE PLOT</button>
+                    <button class="btn-primary" id="generateBtn">📊 GENERATE PLOT</button>
                 </div>
             </div>
         </div>
@@ -220,8 +220,8 @@
                 <div class="plot-container" id="scatterPlot"></div>
 
                 <div class="button-group">
-                    <button class="btn-gold" onclick="exportPlot('png')">📥 EXPORT PNG</button>
-                    <button class="btn-gold" onclick="exportPlot('svg')">📥 EXPORT SVG</button>
+                    <button class="btn-gold" id="exportPngBtn">📥 EXPORT PNG</button>
+                    <button class="btn-gold" id="exportSvgBtn">📥 EXPORT SVG</button>
                 </div>
             </div>
         </div>
@@ -234,37 +234,64 @@
 
     <script>
         // Global state
-        let rawData = [];
-        let numericColumns = [];
-        let allColumns = [];
+        var rawData = [];
+        var numericColumns = [];
+        var allColumns = [];
 
-        // File upload handling
-        const uploadZone = document.getElementById('uploadZone');
-        const fileInput = document.getElementById('fileInput');
+        // Wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // File upload handling
+            var uploadZone = document.getElementById('uploadZone');
+            var fileInput = document.getElementById('fileInput');
 
-        uploadZone.addEventListener('click', () => fileInput.click());
-        uploadZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadZone.classList.add('dragover');
-        });
-        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-        uploadZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length) {
-                handleFile(e.dataTransfer.files[0]);
-            }
-        });
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length) {
-                handleFile(e.target.files[0]);
-            }
+            uploadZone.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            uploadZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            
+            uploadZone.addEventListener('dragleave', function() {
+                uploadZone.classList.remove('dragover');
+            });
+            
+            uploadZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length) {
+                    handleFile(e.target.files[0]);
+                }
+            });
+
+            // Rule operator change
+            document.getElementById('ruleOperator').addEventListener('change', function() {
+                document.getElementById('rangeInputs').style.display = this.value === 'range' ? 'block' : 'none';
+            });
+
+            // Generate button
+            document.getElementById('generateBtn').addEventListener('click', generatePlot);
+
+            // Export buttons
+            document.getElementById('exportPngBtn').addEventListener('click', function() {
+                exportPlot('png');
+            });
+            document.getElementById('exportSvgBtn').addEventListener('click', function() {
+                exportPlot('svg');
+            });
         });
 
         function handleFile(file) {
-            const fileName = file.name.toLowerCase();
-            const isCSV = fileName.endsWith('.csv');
-            const isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
+            var fileName = file.name.toLowerCase();
+            var isCSV = fileName.endsWith('.csv');
+            var isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
 
             if (!isCSV && !isExcel) {
                 showNotification('Please upload a CSV or Excel file', 'error');
@@ -284,14 +311,14 @@
                     }
                 });
             } else {
-                const reader = new FileReader();
+                var reader = new FileReader();
                 reader.onload = function(e) {
                     try {
-                        const data = new Uint8Array(e.target.result);
-                        const workbook = XLSX.read(data, { type: 'array' });
-                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-                        const columns = jsonData.length > 0 ? Object.keys(jsonData[0]) : [];
+                        var data = new Uint8Array(e.target.result);
+                        var workbook = XLSX.read(data, { type: 'array' });
+                        var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        var jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                        var columns = jsonData.length > 0 ? Object.keys(jsonData[0]) : [];
                         processData(jsonData, columns, file.name);
                     } catch (error) {
                         showNotification('Error parsing Excel: ' + error.message, 'error');
@@ -306,17 +333,21 @@
             allColumns = columns;
             
             // Identify numeric columns
-            numericColumns = allColumns.filter(col => {
-                const validValues = rawData.filter(row => row[col] !== null && row[col] !== undefined && row[col] !== '');
+            numericColumns = allColumns.filter(function(col) {
+                var validValues = rawData.filter(function(row) {
+                    return row[col] !== null && row[col] !== undefined && row[col] !== '';
+                });
                 if (validValues.length === 0) return false;
-                return validValues.some(row => typeof row[col] === 'number' || !isNaN(parseFloat(row[col])));
+                return validValues.some(function(row) {
+                    return typeof row[col] === 'number' || !isNaN(parseFloat(row[col]));
+                });
             });
 
-            uploadZone.classList.add('loaded');
+            document.getElementById('uploadZone').classList.add('loaded');
             document.getElementById('fileInfo').classList.add('show');
             document.getElementById('fileName').textContent = fileName;
             document.getElementById('fileDetails').textContent = 
-                `${rawData.length} rows × ${allColumns.length} columns (${numericColumns.length} numeric)`;
+                rawData.length + ' rows × ' + allColumns.length + ' columns (' + numericColumns.length + ' numeric)';
 
             populateSelectors();
             document.getElementById('configSection').classList.remove('hidden');
@@ -324,41 +355,46 @@
         }
 
         function populateSelectors() {
-            const xSelect = document.getElementById('xVariable');
-            const ySelect = document.getElementById('yVariable');
-            const groupSelect = document.getElementById('groupVariable');
-            const tooltipSelect = document.getElementById('tooltipField');
+            var xSelect = document.getElementById('xVariable');
+            var ySelect = document.getElementById('yVariable');
+            var groupSelect = document.getElementById('groupVariable');
+            var tooltipSelect = document.getElementById('tooltipField');
 
             // X and Y get numeric columns
-            [xSelect, ySelect].forEach(select => {
-                select.innerHTML = '<option value="">-- Select Variable --</option>';
-                numericColumns.forEach(col => {
-                    const option = document.createElement('option');
-                    option.value = col;
-                    option.textContent = col;
-                    select.appendChild(option);
-                });
+            xSelect.innerHTML = '<option value="">-- Select Variable --</option>';
+            ySelect.innerHTML = '<option value="">-- Select Variable --</option>';
+            
+            numericColumns.forEach(function(col) {
+                var opt1 = document.createElement('option');
+                opt1.value = col;
+                opt1.textContent = col;
+                xSelect.appendChild(opt1);
+                
+                var opt2 = document.createElement('option');
+                opt2.value = col;
+                opt2.textContent = col;
+                ySelect.appendChild(opt2);
             });
 
             // Group and tooltip get all columns
-            [groupSelect, tooltipSelect].forEach(select => {
-                select.innerHTML = '<option value="">-- None --</option>';
-                allColumns.forEach(col => {
-                    const option = document.createElement('option');
-                    option.value = col;
-                    option.textContent = col;
-                    select.appendChild(option);
-                });
+            groupSelect.innerHTML = '<option value="">-- None --</option>';
+            tooltipSelect.innerHTML = '<option value="">-- None --</option>';
+            
+            allColumns.forEach(function(col) {
+                var opt1 = document.createElement('option');
+                opt1.value = col;
+                opt1.textContent = col;
+                groupSelect.appendChild(opt1);
+                
+                var opt2 = document.createElement('option');
+                opt2.value = col;
+                opt2.textContent = col;
+                tooltipSelect.appendChild(opt2);
             });
         }
 
-        // Show/hide range inputs based on rule selection
-        document.getElementById('ruleOperator').addEventListener('change', function() {
-            document.getElementById('rangeInputs').style.display = this.value === 'range' ? 'block' : 'none';
-        });
-
         function checkRule(x, y, rule, rangeMin, rangeMax) {
-            if (!rule) return true; // No rule = all pass
+            if (!rule) return true;
             switch(rule) {
                 case 'lte': return y <= x;
                 case 'lt': return y < x;
@@ -367,34 +403,34 @@
                 case 'eq': return y === x;
                 case 'range':
                     if (x === 0) return false;
-                    const ratio = (y / x) * 100;
+                    var ratio = (y / x) * 100;
                     return ratio >= rangeMin && ratio <= rangeMax;
                 default: return true;
             }
         }
 
         function generatePlot() {
-            const xVar = document.getElementById('xVariable').value;
-            const yVar = document.getElementById('yVariable').value;
+            var xVar = document.getElementById('xVariable').value;
+            var yVar = document.getElementById('yVariable').value;
 
             if (!xVar || !yVar) {
                 showNotification('Please select both X and Y variables', 'error');
                 return;
             }
 
-            const xLabel = document.getElementById('xLabel').value || xVar;
-            const yLabel = document.getElementById('yLabel').value || yVar;
-            const groupVar = document.getElementById('groupVariable').value;
-            const tooltipField = document.getElementById('tooltipField').value;
-            const showRefLine = document.getElementById('showReferenceLine').checked;
-            const rule = document.getElementById('ruleOperator').value;
-            const rangeMin = parseFloat(document.getElementById('rangeMin').value) || 0;
-            const rangeMax = parseFloat(document.getElementById('rangeMax').value) || 100;
+            var xLabel = document.getElementById('xLabel').value || xVar;
+            var yLabel = document.getElementById('yLabel').value || yVar;
+            var groupVar = document.getElementById('groupVariable').value;
+            var tooltipField = document.getElementById('tooltipField').value;
+            var showRefLine = document.getElementById('showReferenceLine').checked;
+            var rule = document.getElementById('ruleOperator').value;
+            var rangeMin = parseFloat(document.getElementById('rangeMin').value) || 0;
+            var rangeMax = parseFloat(document.getElementById('rangeMax').value) || 100;
 
             // Filter valid data
-            const validData = rawData.filter(row => {
-                const x = parseFloat(row[xVar]);
-                const y = parseFloat(row[yVar]);
+            var validData = rawData.filter(function(row) {
+                var x = parseFloat(row[xVar]);
+                var y = parseFloat(row[yVar]);
                 return !isNaN(x) && !isNaN(y);
             });
 
@@ -403,17 +439,17 @@
                 return;
             }
 
-            const traces = [];
-            const colorPalette = ['#004080', '#28a745', '#dc3545', '#ffc107', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997', '#e83e8c', '#6c757d'];
+            var traces = [];
+            var colorPalette = ['#004080', '#28a745', '#dc3545', '#ffc107', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997', '#e83e8c', '#6c757d'];
 
             if (rule && !groupVar) {
                 // With validation rule - split into pass/fail
-                const passedData = [];
-                const failedData = [];
+                var passedData = [];
+                var failedData = [];
                 
-                validData.forEach(row => {
-                    const x = parseFloat(row[xVar]);
-                    const y = parseFloat(row[yVar]);
+                validData.forEach(function(row) {
+                    var x = parseFloat(row[xVar]);
+                    var y = parseFloat(row[yVar]);
                     if (checkRule(x, y, rule, rangeMin, rangeMax)) {
                         passedData.push(row);
                     } else {
@@ -423,15 +459,15 @@
 
                 if (passedData.length > 0) {
                     traces.push({
-                        x: passedData.map(row => parseFloat(row[xVar])),
-                        y: passedData.map(row => parseFloat(row[yVar])),
+                        x: passedData.map(function(row) { return parseFloat(row[xVar]); }),
+                        y: passedData.map(function(row) { return parseFloat(row[yVar]); }),
                         mode: 'markers',
                         type: 'scatter',
-                        name: `Passed (${passedData.length})`,
-                        text: passedData.map(row => tooltipField ? row[tooltipField] : ''),
+                        name: 'Passed (' + passedData.length + ')',
+                        text: passedData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
                         hovertemplate: tooltipField 
-                            ? `<b>%{text}</b><br>${xLabel}: %{x}<br>${yLabel}: %{y}<extra>Passed</extra>`
-                            : `${xLabel}: %{x}<br>${yLabel}: %{y}<extra>Passed</extra>`,
+                            ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Passed</extra>'
+                            : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Passed</extra>',
                         marker: {
                             size: 10,
                             color: '#28a745',
@@ -443,15 +479,15 @@
 
                 if (failedData.length > 0) {
                     traces.push({
-                        x: failedData.map(row => parseFloat(row[xVar])),
-                        y: failedData.map(row => parseFloat(row[yVar])),
+                        x: failedData.map(function(row) { return parseFloat(row[xVar]); }),
+                        y: failedData.map(function(row) { return parseFloat(row[yVar]); }),
                         mode: 'markers',
                         type: 'scatter',
-                        name: `Failed (${failedData.length})`,
-                        text: failedData.map(row => tooltipField ? row[tooltipField] : ''),
+                        name: 'Failed (' + failedData.length + ')',
+                        text: failedData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
                         hovertemplate: tooltipField 
-                            ? `<b>%{text}</b><br>${xLabel}: %{x}<br>${yLabel}: %{y}<extra>Failed</extra>`
-                            : `${xLabel}: %{x}<br>${yLabel}: %{y}<extra>Failed</extra>`,
+                            ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Failed</extra>'
+                            : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>Failed</extra>',
                         marker: {
                             size: 10,
                             color: '#dc3545',
@@ -462,25 +498,25 @@
                 }
             } else if (groupVar) {
                 // Group data by category
-                const groups = {};
-                validData.forEach(row => {
-                    const group = row[groupVar] || 'Unknown';
+                var groups = {};
+                validData.forEach(function(row) {
+                    var group = row[groupVar] || 'Unknown';
                     if (!groups[group]) groups[group] = [];
                     groups[group].push(row);
                 });
 
-                Object.keys(groups).sort().forEach((group, i) => {
-                    const groupData = groups[group];
+                Object.keys(groups).sort().forEach(function(group, i) {
+                    var groupData = groups[group];
                     traces.push({
-                        x: groupData.map(row => parseFloat(row[xVar])),
-                        y: groupData.map(row => parseFloat(row[yVar])),
+                        x: groupData.map(function(row) { return parseFloat(row[xVar]); }),
+                        y: groupData.map(function(row) { return parseFloat(row[yVar]); }),
                         mode: 'markers',
                         type: 'scatter',
                         name: group,
-                        text: groupData.map(row => tooltipField ? row[tooltipField] : ''),
+                        text: groupData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
                         hovertemplate: tooltipField 
-                            ? `<b>%{text}</b><br>${xLabel}: %{x}<br>${yLabel}: %{y}<extra>${group}</extra>`
-                            : `${xLabel}: %{x}<br>${yLabel}: %{y}<extra>${group}</extra>`,
+                            ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>' + group + '</extra>'
+                            : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra>' + group + '</extra>',
                         marker: {
                             size: 10,
                             color: colorPalette[i % colorPalette.length],
@@ -492,15 +528,15 @@
             } else {
                 // Single trace - no rule, no grouping
                 traces.push({
-                    x: validData.map(row => parseFloat(row[xVar])),
-                    y: validData.map(row => parseFloat(row[yVar])),
+                    x: validData.map(function(row) { return parseFloat(row[xVar]); }),
+                    y: validData.map(function(row) { return parseFloat(row[yVar]); }),
                     mode: 'markers',
                     type: 'scatter',
                     name: 'Data Points',
-                    text: validData.map(row => tooltipField ? row[tooltipField] : ''),
+                    text: validData.map(function(row) { return tooltipField ? row[tooltipField] : ''; }),
                     hovertemplate: tooltipField 
-                        ? `<b>%{text}</b><br>${xLabel}: %{x}<br>${yLabel}: %{y}<extra></extra>`
-                        : `${xLabel}: %{x}<br>${yLabel}: %{y}<extra></extra>`,
+                        ? '<b>%{text}</b><br>' + xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra></extra>'
+                        : xLabel + ': %{x}<br>' + yLabel + ': %{y}<extra></extra>',
                     marker: {
                         size: 10,
                         color: '#004080',
@@ -512,10 +548,10 @@
 
             // Add Y = X reference line
             if (showRefLine) {
-                const allX = validData.map(row => parseFloat(row[xVar]));
-                const allY = validData.map(row => parseFloat(row[yVar]));
-                const minVal = Math.min(...allX, ...allY);
-                const maxVal = Math.max(...allX, ...allY);
+                var allX = validData.map(function(row) { return parseFloat(row[xVar]); });
+                var allY = validData.map(function(row) { return parseFloat(row[yVar]); });
+                var minVal = Math.min.apply(null, allX.concat(allY));
+                var maxVal = Math.max.apply(null, allX.concat(allY));
                 
                 traces.push({
                     x: [minVal, maxVal],
@@ -527,9 +563,9 @@
                 });
             }
 
-            const layout = {
+            var layout = {
                 title: {
-                    text: `<b>${yLabel} vs ${xLabel}</b>`,
+                    text: '<b>' + yLabel + ' vs ' + xLabel + '</b>',
                     font: { family: 'Oswald', size: 20, color: '#004080' }
                 },
                 xaxis: {
@@ -557,7 +593,7 @@
             
             // Scroll to chart
             document.getElementById('chartSection').scrollIntoView({ behavior: 'smooth' });
-            showNotification(`Plot generated with ${validData.length} data points`, 'success');
+            showNotification('Plot generated with ' + validData.length + ' data points', 'success');
         }
 
         function exportPlot(format) {
@@ -567,14 +603,16 @@
                 height: 800,
                 filename: 'coherency_plot_' + new Date().toISOString().slice(0, 10)
             });
-            showNotification(`Plot exported as ${format.toUpperCase()}`, 'success');
+            showNotification('Plot exported as ' + format.toUpperCase(), 'success');
         }
 
         function showNotification(message, type) {
-            const notification = document.getElementById('notification');
+            var notification = document.getElementById('notification');
             notification.textContent = message;
-            notification.className = `notification ${type}`;
-            setTimeout(() => notification.className = 'notification', 4000);
+            notification.className = 'notification ' + type;
+            setTimeout(function() {
+                notification.className = 'notification';
+            }, 4000);
         }
     </script>
 </body>
